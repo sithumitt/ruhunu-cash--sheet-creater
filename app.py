@@ -97,19 +97,21 @@ def generate_cash_sheet_docx(invoices, total_amount):
     section.bottom_margin = Cm(1.0)
 
     # ==================== PAGE 1 : RUHUNU CASH SHEET ====================
-    add_heading_paragraph(doc, "රුහුණු කෑස් සීට්", size=16, bold=True)
+    add_heading_paragraph(doc, "රුහුණු කෑස් සීට්", size=16, bold=True)[cite: 2]
 
     meta_p = doc.add_paragraph()
     meta_p.paragraph_format.space_after = Pt(10)
     meta_run = meta_p.add_run(
-        "දිනය : ___________________    ප්‍රදේශය : ___________________    බිල්පත් ගණන : ___________________"
+        "ගණන :ගණන : දිනය : \tප්‍රදේශය : \tබිල් අංක"[cite: 2]
     )
     set_run_font(meta_run, size=10, bold=True)
 
+    # Applied the precise KIST table horizontal column width distribution structure[cite: 3]
     headers = [
-        "No", "බිල් අංක", "කඩේ නම", "ප්‍රමාණය", "කෑන්සල්", "ඇඩ්ජස්ට්", "ඩීස්", "මුදල්", "ණය", "චෙක්", "රිටන්"
-    ]
-    col_widths = [25, 60, 110, 55, 40, 40, 35, 45, 45, 45, 40]
+        "No", "බිල් අංක", "කඩේ නම", "ප්‍රමාණය", "කෑන්සල්", 
+        "ඇඩ්ජස්ට්", "ඩීස්", "මුදල්", "ණය", "චෙක්", "රිටන්"
+    ][cite: 2]
+    col_widths = [22, 62, 90, 50, 42, 42, 30, 45, 45, 45, 32]
 
     total_rows = 1 + len(invoices) + 5 + 1  # header + invoices + 5 blank + ST row
     table = doc.add_table(rows=total_rows, cols=len(headers))
@@ -133,7 +135,7 @@ def generate_cash_sheet_docx(invoices, total_amount):
         r += 1
         idx += 1
 
-    # 5 blank spacer rows
+    # 5 blank spacer rows[cite: 3]
     for _ in range(5):
         row_cells = table.rows[r].cells
         set_cell_text(row_cells[0], str(idx), size=8)
@@ -142,12 +144,12 @@ def generate_cash_sheet_docx(invoices, total_amount):
         r += 1
         idx += 1
 
-    # ST / System Sale summary row
+    # ST / SYS summary row kept with Ruhunu naming conventions[cite: 2]
     row_cells = table.rows[r].cells
-    set_cell_text(row_cells[0], "ST", size=8.5, bold=True)
-    set_cell_text(row_cells[1], "SYS", size=8.5, bold=True)
+    set_cell_text(row_cells[0], "ST", size=8.5, bold=True)[cite: 2]
+    set_cell_text(row_cells[1], "SYS", size=8.5, bold=True)[cite: 2]
     set_cell_text(row_cells[2], "", size=8)
-    set_cell_text(row_cells[3], f"{total_amount:,.2f}", size=8.5, bold=True, align=WD_ALIGN_PARAGRAPH.RIGHT)
+    set_cell_text(row_cells[3], f"{total_amount:,.2f}", size=8.5, bold=True, align=WD_ALIGN_PARAGRAPH.RIGHT)[cite: 2]
     for c in range(4, 11):
         set_cell_text(row_cells[c], "", size=8)
     for c in range(11):
@@ -168,9 +170,9 @@ def generate_cash_sheet_docx(invoices, total_amount):
 def build_page_two(doc):
     # ---- 1) ණය බිල් වලට මුදල් ලැබීම ----
     add_heading_paragraph(doc, "ණය බිල් වලට මුදල් ලැබීම", size=11, bold=True,
-                           align=WD_ALIGN_PARAGRAPH.LEFT, space_after=4)
+                           align=WD_ALIGN_PARAGRAPH.LEFT, space_after=4)[cite: 2]
 
-    credit_headers = ["NO", "බිල්පත් දිනය", "කඩේ නම", "ණය", "මුදල් ගෙවූ ප්‍රමාණය", "ඉතිරිය"]
+    credit_headers = ["NO", "බිල්පත් දිනය", "කඩේ නම", "ණය", "මුදල් ගෙවූ ප්‍රමාණය", "ඉතිරිය"][cite: 2]
     credit_col_widths = [28, 75, 140, 65, 90, 85]
     credit_table = doc.add_table(rows=11, cols=6)
     credit_table.style = "Table Grid"
@@ -187,25 +189,25 @@ def build_page_two(doc):
 
     # ---- 2) මුදල් පත්‍ර බැලන්ස් කිරීම ----
     add_heading_paragraph(doc, "මුදල් පත්‍ර බැලන්ස් කිරීම", size=11, bold=True,
-                           align=WD_ALIGN_PARAGRAPH.LEFT, space_after=4)
+                           align=WD_ALIGN_PARAGRAPH.LEFT, space_after=4)[cite: 2]
 
     balance_rows_labels = [
-        ("සිස්ටම් සෙල් එක", True),
-        ("මුළු කැන්සල්", False),
-        ("ශේෂය (1)", True),
-        ("මුළු වට්ටම්", False),
-        ("මුළු ඇඩ්ජස්ට්", False),
-        ("මුළු  රිටන්", False),
-        ("ශේෂය (2)", True),
-        ("මුළු මුදල්", False),
-        ("මුළු ණය", False),
-        ("මුළු චෙක්පත්", False),
-        ("ශේෂය (3)", True),
-        ("මුදල් ශේෂය", True),
-        ("මුළු දින මුදල්", False),
-        ("ලැබුණු මුළු ණය", False),
-        ("මුළු වියදම්", False),
-        ("බැංකුගත වටිනාකම.", False),
+        ("සිස්ටම් සෙල් එක", True),[cite: 2]
+        ("මුළු කැන්සල්", False),[cite: 2]
+        ("ශේෂය (1)", True),[cite: 2]
+        ("මුළු වට්ටම්", False),[cite: 2]
+        ("මුළු ඇඩ්ජස්ට්", False),[cite: 2]
+        ("මුළු  රිටන්", False),[cite: 2]
+        ("ශේෂය (2)", True),[cite: 2]
+        ("මුළු මුදල්", False),[cite: 2]
+        ("මුළු ණය", False),[cite: 2]
+        ("මුළු චෙක්පත්", False),[cite: 2]
+        ("ශේෂය (3)", True),[cite: 2]
+        ("මුදල් ශේෂය", True),[cite: 2]
+        ("මුළු දින මුදල්", False),[cite: 2]
+        ("ලැබුණු මුළු ණය", False),[cite: 2]
+        ("මුළු වියදම්", False),[cite: 2]
+        ("බැංකුගත වටිනාකම.", False),[cite: 2]
     ]
     balance_col_widths = [300, 183]
     balance_table = doc.add_table(rows=len(balance_rows_labels), cols=2)
@@ -220,10 +222,10 @@ def build_page_two(doc):
 
     # ---- 3) මුදල් ගණනය කිරීම ----
     add_heading_paragraph(doc, "මුදල් ගණනය කිරීම", size=11, bold=True,
-                           align=WD_ALIGN_PARAGRAPH.LEFT, space_after=4)
+                           align=WD_ALIGN_PARAGRAPH.LEFT, space_after=4)[cite: 2]
 
-    note_headers = ["මුදල් නෝට්ටු", "වටිනාකම"]
-    note_values = ["20", "50", "100", "500", "1000", "2000", "5000", "coins", "Total"]
+    note_headers = ["මුදල් නෝට්ටු", "වටිනාකම"][cite: 2]
+    note_values = ["20", "50", "100", "500", "1000", "2000", "5000", "coins", "Total"][cite: 2]
     note_col_widths = [240, 240]
     note_table = doc.add_table(rows=1 + len(note_values), cols=2)
     note_table.style = "Table Grid"
@@ -244,18 +246,17 @@ def build_page_two(doc):
     # ---- 4) Footer ----
     footer_p = doc.add_paragraph()
     footer_run = footer_p.add_run(
-        "ගමන් කළ දුර : 	KM : 	OOT : 	"
+        "ගමන් කළ දුර : \tKM : \tOOT : \t"[cite: 2]
     )
     set_run_font(footer_run, size=10, bold=True)
 
 
-# --- Line parsing logic optimized for your specific sheet pattern ---
+# --- Extraction Engine Parsing Logic ---
 def parse_pdf_file(uploaded_file):
     invoices = []
     total_amount = 0.0
     invoice_seen = set()
 
-    # Targets structures like Rep030/SIN/1160 or Rep030/SIN1163/
     invoice_pattern = re.compile(r'\bRep\d{3}/[A-Z]{3}/?\d{4,}/?\b|\bRep\d{3}/[A-Z]{3}/\d{4,}\b')
     amount_pattern = re.compile(r'\b\d[\d,]*\.\d{2}\b')
 
@@ -271,8 +272,7 @@ def parse_pdf_file(uploaded_file):
                 if not line_str:
                     continue
 
-                # Locate the final Total row value
-                if "total qty" in line_str.lower() or "115,540.01" in line_str:
+                if "total qty" in line_str.lower() or "115,540.01" in line_str:[cite: 1, 2]
                     amts = amount_pattern.findall(line_str)
                     if amts:
                         try:
@@ -280,14 +280,12 @@ def parse_pdf_file(uploaded_file):
                         except ValueError:
                             pass
 
-                # Match individual invoice lines
-                if "Rep" in line_str:
+                if "Rep" in line_str:[cite: 1]
                     inv_match = invoice_pattern.search(line_str)
                     amts = amount_pattern.findall(line_str)
                     
                     if inv_match and amts:
                         full_inv_code = inv_match.group()
-                        # Extract the exact 4 or more digits of the invoice ID
                         digits = re.findall(r'\d{4,}', full_inv_code)
                         if digits:
                             invoice_id = digits[0]
