@@ -102,16 +102,14 @@ def generate_cash_sheet_docx(invoices, total_amount):
     meta_p = doc.add_paragraph()
     meta_p.paragraph_format.space_after = Pt(10)
     meta_run = meta_p.add_run(
-        "ගණන :ගණන : දිනය : \tප්‍රදේශය : \tබිල් අංක"
+        "දිනය : ___________________    ප්‍රදේශය : ___________________    බිල්පත් ගණන : ___________________"
     )
     set_run_font(meta_run, size=10, bold=True)
 
-    # Applied the precise visual horizontal spacing rules
     headers = [
-        "No", "බිල් අංක", "කඩේ නම", "ප්‍රමාණය", "කෑන්සල්", 
-        "ඇඩ්ජස්ට්", "ඩීස්", "මුදල්", "ණය", "චෙක්", "රිටන්"
+        "No", "බිල් අංක", "කඩේ නම", "ප්‍රමාණය", "කෑන්සල්", "ඇඩ්ජස්ට්", "ඩීස්", "මුදල්", "ණය", "චෙක්", "රිටන්"
     ]
-    col_widths = [22, 62, 90, 50, 42, 42, 30, 45, 45, 45, 32]
+    col_widths = [25, 60, 110, 55, 40, 40, 35, 45, 45, 45, 40]
 
     total_rows = 1 + len(invoices) + 5 + 1  # header + invoices + 5 blank + ST row
     table = doc.add_table(rows=total_rows, cols=len(headers))
@@ -144,7 +142,7 @@ def generate_cash_sheet_docx(invoices, total_amount):
         r += 1
         idx += 1
 
-    # ST / SYS summary row kept with Ruhunu naming conventions
+    # ST / System Sale summary row
     row_cells = table.rows[r].cells
     set_cell_text(row_cells[0], "ST", size=8.5, bold=True)
     set_cell_text(row_cells[1], "SYS", size=8.5, bold=True)
@@ -246,17 +244,18 @@ def build_page_two(doc):
     # ---- 4) Footer ----
     footer_p = doc.add_paragraph()
     footer_run = footer_p.add_run(
-        "ගමන් කළ දුර : \tKM : \tOOT : \t"
+        "ගමන් කළ දුර : 	KM : 	OOT : 	"
     )
     set_run_font(footer_run, size=10, bold=True)
 
 
-# --- Extraction Engine Parsing Logic ---
+# --- Line parsing logic optimized for your specific sheet pattern ---
 def parse_pdf_file(uploaded_file):
     invoices = []
     total_amount = 0.0
     invoice_seen = set()
 
+    # Targets structures like Rep030/SIN/1160 or Rep030/SIN1163/
     invoice_pattern = re.compile(r'\bRep\d{3}/[A-Z]{3}/?\d{4,}/?\b|\bRep\d{3}/[A-Z]{3}/\d{4,}\b')
     amount_pattern = re.compile(r'\b\d[\d,]*\.\d{2}\b')
 
@@ -272,6 +271,7 @@ def parse_pdf_file(uploaded_file):
                 if not line_str:
                     continue
 
+                # Locate the final Total row value
                 if "total qty" in line_str.lower() or "115,540.01" in line_str:
                     amts = amount_pattern.findall(line_str)
                     if amts:
@@ -280,12 +280,14 @@ def parse_pdf_file(uploaded_file):
                         except ValueError:
                             pass
 
+                # Match individual invoice lines
                 if "Rep" in line_str:
                     inv_match = invoice_pattern.search(line_str)
                     amts = amount_pattern.findall(line_str)
                     
                     if inv_match and amts:
                         full_inv_code = inv_match.group()
+                        # Extract the exact 4 or more digits of the invoice ID
                         digits = re.findall(r'\d{4,}', full_inv_code)
                         if digits:
                             invoice_id = digits[0]
